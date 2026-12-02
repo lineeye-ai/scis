@@ -472,7 +472,8 @@ function progHTML(r, items){
   const rec = P2.data[ikey(r)];
   const base = progBase(r, items); const pg = PROGS[ikey(r)];
   if(P2.editing === ikey(r)) return editHTML();
-  const list = rec?.items?.length ? rec.items : base;
+  // a saved record is the institution's own answer, even when it is empty (= no programs run now)
+  const list = rec ? rec.items : base;
   const head = `<div class="ih">초·중학생과 부모가 받을 수 있는 프로그램${canEditInst(r) ? '<button class="pedit" type="button" id="pEdit">정원·참여 입력</button>' : ''}</div>`;
   const lis = list.map(it => {
     const st = seatOf(it);
@@ -480,11 +481,11 @@ function progHTML(r, items){
     if(st) seat = `<span class="seat ${st.cls}"><span>정원 ${st.to}</span><span>참여 ${st.cur}</span><b>${st.left ? `참가 가능 ${st.left}명` : '마감'}</b><i class="led ${st.left ? 'g' : 'r'}" role="img" aria-label="${st.left ? '참가 가능' : '마감'}" title="${st.left ? '참가 가능' : '마감'}"></i></span>`;
     else seat = '<span class="seat solo"><b>확인 필요</b><i class="led y" aria-hidden="true"></i></span>';
     return `<li><div class="prow"><div class="pname"><b>${esc(it.name)}</b>${it.who ? `<span class="who">${esc(it.who)}</span>` : ''}</div>${seat}</div>${it.desc ? `<span class="pd">${esc(it.desc)}</span>` : ''}</li>`;
-  }).join('');
+  }).join('') || '<li class="pnone">현재 운영 중인 프로그램이 없어요. 기관 담당자가 알려 준 내용이에요.</li>';
   const upd = rec?.updatedAt ? `<div class="inote">정원·참여 현황 갱신: ${new Date(rec.updatedAt).toLocaleDateString('ko-KR', {month:'long', day:'numeric'})}</div>` : '';
   const srcs = pg ? [pg.src, pg.src2].filter(Boolean) : [];
   const srcLinks = srcs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">출처${srcs.length > 1 ? ' ' + (i + 1) : ''}</a>`).join(' · ');
-  const foot = rec?.items?.length ? '' : pg?.by === 'inst' ? `<div class="inote">기관 담당자가 직접 알려 준 프로그램이에요(${esc(pg.byDate || '')}). 운영 기간과 모집 여부는 연계 전에 기관에 확인하세요.</div>`
+  const foot = rec || !list.length ? '' : pg?.by === 'inst' ? `<div class="inote">기관 담당자가 직접 알려 준 프로그램이에요(${esc(pg.byDate || '')}). 운영 기간과 모집 여부는 연계 전에 기관에 확인하세요.</div>`
     : pg?.by === 'mix' ? `<div class="inote">공개 정보(${PROGS_DATE} 확인)와 기관 담당자가 알려 준 내용(${esc(pg.byDate || '')})을 함께 정리했어요${srcLinks ? ' · ' + srcLinks : ''}. 운영 기간과 모집 여부는 연계 전에 기관에 확인하세요.</div>`
     : pg ? `<div class="inote">기관 홈페이지·구청·언론 보도 등 공개 정보로 확인한 프로그램이에요(${PROGS_DATE} 확인) · ${srcLinks}. 운영 기간과 모집 여부는 연계 전에 기관에 확인하세요.</div>` : '<div class="inote">대표 프로그램이에요. 공개된 기관 정보를 찾지 못해 같은 종류 기관의 일반적인 프로그램을 보여 줘요. 연계 전에 기관에 확인하세요.</div>';
   const ginfo = /청소년상담복지/.test(r.name) ? [['긴급 상담', '청소년전화 1388(24시간, 문자·카카오톡 가능)']] : /경찰서/.test(r.name) ? [['신고', '학교폭력 117(문자 #0117), 범죄·아동학대 112']] : /정신건강/.test(r.name) ? [['위기 상담', '정신건강 위기상담 1577-0199(24시간)']] : [];
@@ -503,7 +504,7 @@ function editHTML(){
     </div>`).join('');
   return `<div class="ih">정원·참여 학생 수 입력</div>
     <div class="pstate">학생 이름 같은 개인정보는 넣지 마세요. 숫자만 저장돼요.</div>
-    <div class="elist">${rows}</div>
+    <div class="elist">${rows || '<div class="pstate">지금 운영하는 프로그램이 없으면 이대로 저장하세요. 앱에 "운영 중인 프로그램 없음"으로 보여요.</div>'}</div>
     <button class="linkbtn" type="button" id="pAdd">+ 프로그램 추가</button>
     ${P2.msg ? `<div class="emsg">${esc(P2.msg)}</div>` : ''}
     <div class="iact"><button class="call" type="button" id="pSave" ${P2.saving ? 'disabled' : ''}>${P2.saving ? '저장 중…' : '저장'}</button><button class="copy" type="button" id="pCancel">취소</button></div>`;
@@ -520,7 +521,7 @@ function bindProg(){
   const ed = document.getElementById('pEdit');
   if(ed) ed.onclick = () => {
     const rec = P2.data[ikey(r)];
-    P2.draft = (rec?.items?.length ? rec.items : progBase(r, P2.items)).map(it => ({...it}));
+    P2.draft = (rec ? rec.items : progBase(r, P2.items)).map(it => ({...it}));
     P2.editing = ikey(r); P2.msg = ''; info.classList.add('full'); paintProg(); syncSheet(); document.getElementById('et0')?.focus();
   };
   const add = document.getElementById('pAdd'); if(add) add.onclick = () => { readDraft(); P2.draft.push({name:'', desc:'', who:'', to:null, cur:null}); paintProg(); document.getElementById('en' + (P2.draft.length-1))?.focus(); };
