@@ -778,3 +778,6 @@ setVB([-10, -10, pr.w + 20, pr.h + 20]);
 requestAnimationFrame(() => { const r = map.getBoundingClientRect(); const asp = r.width/Math.max(1,r.height);
   const [x,y] = P(S.school.lon, S.school.lat); const ru = S.r / mPerUnit * 1.18; let w = ru*2, h = ru*2; if(w/h < asp) w = h*asp; else h = w/asp; setVB([x-w/2, y-h/2, w, h]); });
 (window.ResizeObserver ? new ResizeObserver(() => { mapW = 0; MK = null; scaleMarks(); }).observe(map) : addEventListener('resize', () => { mapW = 0; MK = null; scaleMarks(); }));
+
+/* ---------- title logo: tap to reload ---------- */
+{ const h = document.getElementById('homeLink'); if(h) h.addEventListener('click', e => { e.preventDefault(); location.reload(); }); }
