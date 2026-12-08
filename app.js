@@ -251,7 +251,7 @@ const catTog = $('#catTog');
 function paintCatSum(){ const open = catTog.getAttribute('aria-expanded') === 'true', n = S.cats.size, sum = $('#catSum');
   catHost.hidden = !open; sum.hidden = open; sum.textContent = n === CATS.length ? '· 모든 분류' : `· ${n}개 분류만 보는 중`; }
 catTog.onclick = () => { catTog.setAttribute('aria-expanded', catTog.getAttribute('aria-expanded') !== 'true'); paintCatSum(); };
-$('#legend').innerHTML = CATS.map(([c,l]) => `<span>${icon(c,16)}${l}</span>`).join('') + `<span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="2.5 2"/></svg>대략 위치</span><span class="lhint">지도를 누르면 그 지점 주변을, 핀을 누르면 기관 안내를 보여 줘요</span>`;
+$('#legend').innerHTML = CATS.map(([c,l]) => `<span>${icon(c,16)}${l}</span>`).join('') + `<span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="2.5 2"/></svg>대략 위치</span><span class="llight"><i class="led g"></i>참가 가능 <i class="led r"></i>마감 <i class="led y"></i>확인 필요</span><span class="lhint">지도를 누르면 그 지점 주변을, 핀을 누르면 기관 안내를 보여 줘요</span>`;
 
 function setSchool(s, keepView){
   if(!s.custom) S.back = null;
@@ -330,13 +330,18 @@ function drawMap(){
     el('ellipse', {cx:0, cy:0, rx:5, ry:2, fill:'#000', opacity:.22}, inner);
     el('path', {d:'M0 0 C-4 -6 -12 -11 -12 -20 A12 12 0 1 1 12 -20 C12 -11 4 -6 0 0Z', fill:`var(--${r.cat})`, stroke:'#fff', 'stroke-width':2, ...(r.ap ? {'stroke-dasharray':'4 2.5'} : {})}, inner);
     el('use', {href:`#g-${r.cat}`, x:-11, y:-31, width:22, height:22}, inner);
+    const lt = pinLight(r); // program capacity as a small traffic light on the pin's shoulder
+    if(lt){ const c = LIGHT[lt];
+      el('circle', {cx:10, cy:-30, r:8, fill:c, opacity:.32}, inner);
+      el('circle', {cx:10, cy:-30, r:5.4, fill:c, stroke:'#fff', 'stroke-width':1.7}, inner);
+      el('circle', {cx:8.6, cy:-31.6, r:1.6, fill:'#fff', opacity:.75}, inner); }
     if(on){ // name callout above the pin (scaled with pin: 1.55x, so sizes are divided)
       const k = 1/1.55, fs = 14*k, w = (r.name.length*14 + 26)*k, h = 26*k, yy = -40 - h - 4*k;
       el('rect', {x:-w/2, y:yy, width:w, height:h, rx:h/2, fill:`var(--${r.cat})`, stroke:'#fff', 'stroke-width':2*k}, inner);
       el('path', {d:`M${-5*k} ${yy+h-0.5} L0 ${yy+h+6*k} L${5*k} ${yy+h-0.5}Z`, fill:`var(--${r.cat})`}, inner);
       const lb = el('text', {x:0, y:yy + h/2, dy:'.36em', 'text-anchor':'middle', 'font-size':fs, 'font-weight':700, fill:'#fff', 'font-family':'var(--f-body)'}, inner); lb.textContent = r.name;
     }
-    const tt = el('title', {}, g); tt.textContent = `${r.name} · ${fmtD(r.m)}`;
+    const tt = el('title', {}, g); tt.textContent = `${r.name} · ${fmtD(r.m)}${lt ? ' · ' + LIGHTL[lt] : ''}`;
     g.addEventListener('click', e => { if(drag && drag.moved) return; e.stopPropagation(); select(r, true); });
   });
   showHalo(sel);
@@ -542,8 +547,17 @@ function bindProg(){
       paintProg(); return;
     }
     SEATS[data.inst_key] = {items: data.items || [], updatedAt: data.updated_at};
-    P2.editing = null; P2.msg = ''; paintProg(); fillSeatChips(); toast('정원·참여 현황을 저장했어요');
+    P2.editing = null; P2.msg = ''; paintProg(); fillSeatChips(); if(S.school) drawMap(); toast('정원·참여 현황을 저장했어요');
   };
+}
+/* map light per institution: g = a place is open, r = every counted program is full, y = programs listed but no numbers yet */
+const LIGHT = {g:'#22C55E', r:'#EF4444', y:'#FACC15'}, LIGHTL = {g:'참가 가능', r:'마감', y:'확인 필요'};
+function pinLight(r){
+  const k = ikey(r), rec = P2.data[k];
+  if(rec){ const sts = rec.items.map(seatOf).filter(Boolean);
+    if(sts.length) return sts.some(st => st.left > 0) ? 'g' : 'r';
+    return rec.items.length ? 'y' : ''; }
+  const pg = PROGS[k]; return pg && !pg.items.length ? '' : 'y';
 }
 function fillSeatChips(){
   document.querySelectorAll('.avail[data-k]').forEach(sp => {
@@ -586,7 +600,7 @@ async function loadSeats(){
     for(const k in SEATS) delete SEATS[k];
     (data || []).forEach(row => { SEATS[row.inst_key] = {items: Array.isArray(row.items) ? row.items : [], updatedAt: row.updated_at}; });
     if(!P2.editing) paintProg();
-    fillSeatChips();
+    fillSeatChips(); if(S.school) drawMap();
   }catch(e){ console.warn('seats', e.message); }
 }
 

@@ -95,7 +95,7 @@ header p{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
 .areabar .chips{gap:5px;flex-wrap:nowrap}
 .areabar .chip{font-size:12.5px;padding:4px 9px;flex:none}
 .legend .lhint{margin-left:auto}
-@media (max-width:900px){.areabar{flex:1 1 100%}.areabar .chips{display:grid;grid-template-columns:repeat(5,1fr);flex:1}.areabar .chip{justify-content:center;padding:5px 0}.mapbtns{margin-left:auto}html.mapmode .areabar{display:none}#legend{display:none}footer .fmore{display:none}}
+@media (max-width:900px){.areabar{flex:1 1 100%}.areabar .chips{display:grid;grid-template-columns:repeat(5,1fr);flex:1}.areabar .chip{justify-content:center;padding:5px 0}.mapbtns{margin-left:auto}html.mapmode .areabar{display:none}#legend>*:not(.llight){display:none}#legend{padding-top:6px;padding-bottom:6px;justify-content:center}footer .fmore{display:none}}
 @media (max-width:400px){.areabar .albl{display:none}}
 .cats{display:flex;flex-wrap:wrap;gap:6px}
 .cattog{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:2px 4px 2px 0;margin:-2px 0;cursor:pointer;display:inline-flex;align-items:center;gap:5px;border-radius:6px;min-width:0}
@@ -185,6 +185,7 @@ footer{display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--m
 .seat b{color:var(--ink)}
 .seat.ok b,.seat.few b{color:var(--ok)} .seat.full b{color:var(--bad)}
 .seat.solo b{color:var(--warn)}
+.llight{display:inline-flex;align-items:center;gap:4px}.llight .led{margin-left:6px}
 .led{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;margin-left:1px}
 .led.g{background:radial-gradient(circle at 35% 30%,#B9F5CF 0 18%,#22C55E 55%,#15803D);box-shadow:0 0 0 1px rgba(21,128,61,.35),0 0 6px 1px rgba(34,197,94,.55)}
 .led.r{background:radial-gradient(circle at 35% 30%,#FFD0CC 0 18%,#EF4444 55%,#B91C1C);box-shadow:0 0 0 1px rgba(185,28,28,.35),0 0 6px 1px rgba(239,68,68,.55)}
@@ -547,6 +548,6 @@ h1.logo .lg-d{display:none}
 </div>
 <script src="config.js?v=9e90a1d1"></script>
 <script src="data/app-data.js?v=6d3a8b12"></script>
-<script src="app.js?v=9b75d345"></script>
+<script src="app.js?v=3f89a30a"></script>
 </body>
 </html>
